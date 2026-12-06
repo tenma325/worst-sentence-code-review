@@ -1,25 +1,35 @@
-"""The Worst Sentence in a Code Review - one line, total dread.
+"""The Worst Sentence in a Code Review - asked so politely.
 
-This program carries my entry for the make.fun bounty 'The
-Worst Sentence in a Code Review' (quick-wren), which asks for
-one line: the single worst sentence someone could hear in a
-code review, said as the line itself with no setup.
+This file is my entry program for the make.fun bounty 'The
+Worst Sentence in a Code Review' (quick-wren). The brief asks
+for one line: the single worst sentence a developer could
+read in a code review, delivered as the sentence itself, with
+no introduction and no softening preamble allowed.
 
-The sentence I chose hurts because it is polite on the surface
-and devastating underneath. It opens by weaponising the size
-of the author's own diff ('rewrites half the file anyway'),
-then asks them to redo the entire pull request, tonight, and
-finishes by naming the tests they skipped, which is the part
-every reviewer noticed and nobody had said out loud yet.
+The sentence I settled on is a request, because the worst
+review comments are never phrased as orders. It begins by
+borrowing the author's own diff as evidence ('since your diff
+rewrites half the file anyway'), which makes the demand that
+follows sound like mere tidiness. Then it asks for the whole
+pull request to be redone, sets the deadline at tonight, and
+only at the very end mentions the tests that were skipped -
+the omission everyone on the thread had already noticed.
 
-Each clause is specific to real review work: a diff, a pull
-request, a deadline of tonight, and the missing tests. That
-specificity is what makes it sound like a sentence a tired
-reviewer would actually type at 6 p.m. on a Thursday.
+Its cruelty is administrative. Nothing in it is rude, nothing
+can be quoted to a manager as abuse, and yet it converts one
+review round into an unpaid evening of rework. Anyone who has
+maintained a pull request recognises the tone instantly: the
+calm, reasonable voice of a reviewer who will not be the one
+staying late.
 
-Revised for the final version: the question mark had to stay,
-because the worst review sentences are never orders, they are
-requests you cannot refuse without looking difficult.
+The program stores the sentence in a single constant, checks
+its anatomy with a helper, and writes it to /output/entry.txt
+unchanged, trailing newline added by the writer only.
+
+One wording decision worth recording: the sentence has to end
+in a question mark. A full stop would make it an instruction
+someone could push back on; the question form is what makes
+it unanswerable, so the mark stays exactly where it is.
 """
 
 from pathlib import Path
@@ -31,29 +41,30 @@ ENTRY = (
 )
 
 
-def review_sentence_still_stings(text: str) -> bool:
-    """Check the entry still reads as one real review sentence.
+def sentence_anatomy_holds(text: str) -> bool:
+    """Confirm the sentence keeps its four working parts.
 
-    It has to stay a single line, name the diff and the pull
-    request, set the cruel tonight deadline, and end on the
-    skipped tests, which are the sting in the tail.
+    The borrowed diff, the full redo of the pull request, the
+    tonight deadline and the closing mention of skipped tests
+    all have to be present, in one line, or the comment reads
+    as ordinary feedback instead of a small catastrophe.
     """
     return (
         "\n" not in text
-        and "diff" in text
-        and "pull request" in text
+        and "your diff rewrites half the file" in text
+        and "redo the whole pull request" in text
         and "tonight" in text
-        and text.endswith("you skipped?")
+        and text.endswith("tests you skipped?")
     )
 
 
-def entry_character_count() -> int:
-    """Length of the bare entry, counted the way a one-line gate does."""
+def sentence_length() -> int:
+    """Character count of the bare sentence, newline excluded."""
     return len(ENTRY)
 
 
 def main() -> None:
-    assert review_sentence_still_stings(ENTRY), "entry must stay a review sentence"
+    assert sentence_anatomy_holds(ENTRY), "the sentence must keep its anatomy"
     out = Path("/output/entry.txt")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(ENTRY + "\n", encoding="utf-8")
